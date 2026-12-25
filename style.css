@@ -1,0 +1,988 @@
+/* ==========================================================
+   COLORS AND FONTS
+   I used CSS variables so I only have to change a color once
+   here instead of everywhere it is used in the file.
+   ========================================================== */
+:root {
+  --bg: #eef1e6;
+  --card: #ffffff;
+  --card-soft: #e4e9da;
+  --text: #1c2418;
+  --text-light: #5b6653;
+  --green: #3b7a44;
+  --green-dark: #2c5c33;
+  --yellow: #d79a2c;
+  --red: #b5563b;
+  --border: rgba(28, 36, 24, 0.12);
+}
+
+/* Dark mode colors. This class gets added to <body> by script.js */
+body.dark-mode {
+  --bg: #10150f;
+  --card: #182016;
+  --card-soft: #1f2a1a;
+  --text: #e9eedd;
+  --text-light: #9caa90;
+  --green: #6fcb7c;
+  --green-dark: #8fe097;
+  --yellow: #f2bb55;
+  --red: #e2795a;
+  --border: rgba(233, 238, 221, 0.15);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 16px 60px;
+}
+
+/* ==========================================================
+   TOP BAR
+   ========================================================== */
+.topbar {
+  width: 100%;
+  max-width: 1300px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.wordmark {
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.topbar-buttons button {
+  width: 38px;
+  height: 38px;
+  margin-left: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.topbar-buttons button:hover {
+  background-color: var(--card-soft);
+}
+
+.tagline {
+  width: 100%;
+  max-width: 1300px;
+  margin: 4px 0 4px;
+  color: var(--text-light);
+  font-size: 14px;
+}
+
+.greeting {
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 0 20px;
+  text-align: center;
+  font-size: 19px;
+  font-weight: bold;
+  color: var(--green-dark);
+}
+
+/* ==========================================================
+   DASHBOARD LAYOUT
+   On a narrow screen the three columns just stack on top of
+   each other (normal document flow). Once the window is wide
+   enough, the media query below turns it into a real 3-column
+   grid so the timer sits in the middle with panels on both
+   sides instead of leaving the page empty.
+   ========================================================== */
+.dashboard {
+  width: 100%;
+  max-width: 1300px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 1000px) {
+  .dashboard {
+    display: grid;
+    grid-template-columns: 300px minmax(400px, 620px) 300px;
+    justify-content: center;
+    align-items: start;
+    gap: 24px;
+  }
+
+  .col-center {
+    align-items: center;
+  }
+}
+
+/* ==========================================================
+   TIMER CARD
+   ========================================================== */
+.timer-card {
+  width: 100%;
+  max-width: 620px;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mode-label {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--green-dark);
+  background-color: var(--card-soft);
+  padding: 6px 14px;
+  border-radius: 20px;
+  margin-bottom: 20px;
+}
+
+/* The circle timer and the plant sit on top of each other,
+   so the box is "position: relative" and the pieces inside
+   are "position: absolute". */
+.ring-box {
+  position: relative;
+  width: 280px;
+  height: 280px;
+}
+
+.ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg); /* so the ring starts filling from the top */
+}
+
+.ring-track {
+  fill: none;
+  stroke: var(--card-soft);
+  stroke-width: 12;
+}
+
+.ring-progress {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 12;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s linear;
+}
+
+.time-text {
+  position: absolute;
+  top: 32%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 46px;
+  font-weight: bold;
+  font-family: "Courier New", monospace;
+}
+
+.round-text {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+/* ==========================================================
+   THE PLANT
+   Every part of the plant is a plain div. The height of the
+   stem and whether the leaves/flower show is controlled from
+   script.js using the "stage-1" .. "stage-5" classes and the
+   --stem-height CSS variable.
+   ========================================================== */
+.plant {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 150px;
+}
+
+.pot {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 24px;
+  background-color: var(--card-soft);
+  border-top: 2px solid var(--border);
+  clip-path: polygon(15% 0%, 85% 0%, 100% 100%, 0% 100%);
+}
+
+.stem {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  width: 5px;
+  height: var(--stem-height, 6px);
+  background-color: var(--green);
+  transform: translateX(-50%);
+  transition: height 0.6s ease, background-color 0.4s ease;
+}
+
+.plant.wilted .stem {
+  background-color: var(--red);
+}
+
+.leaf {
+  position: absolute;
+  left: 50%;
+  width: 24px;
+  height: 12px;
+  background-color: var(--green);
+  border-radius: 0 100% 0 100%;
+  opacity: 0;
+  transition: opacity 0.5s ease, background-color 0.4s ease;
+}
+
+.plant.wilted .leaf {
+  background-color: var(--red);
+}
+
+.leaf-left-1 { bottom: 45px; transform: translate(-95%, 0) rotate(15deg); }
+.leaf-right-1 { bottom: 45px; transform: translate(-5%, 0) rotate(-15deg) scaleX(-1); }
+.leaf-left-2 { bottom: 70px; transform: translate(-90%, 0) rotate(10deg) scale(0.9); }
+.leaf-right-2 { bottom: 70px; transform: translate(-10%, 0) rotate(-10deg) scale(0.9) scaleX(-1); }
+
+/* These classes get added by script.js once enough sessions
+   have been completed, revealing more of the plant. */
+.plant.stage-2 .leaf-left-1, .plant.stage-2 .leaf-right-1,
+.plant.stage-3 .leaf-left-1, .plant.stage-3 .leaf-right-1,
+.plant.stage-4 .leaf-left-1, .plant.stage-4 .leaf-right-1,
+.plant.stage-5 .leaf-left-1, .plant.stage-5 .leaf-right-1 {
+  opacity: 1;
+}
+
+.plant.stage-4 .leaf-left-2, .plant.stage-4 .leaf-right-2,
+.plant.stage-5 .leaf-left-2, .plant.stage-5 .leaf-right-2 {
+  opacity: 1;
+}
+
+.flower {
+  position: absolute;
+  left: 50%;
+  bottom: var(--stem-height, 6px);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--yellow);
+  transform: translate(-50%, 40%) scale(0);
+  transition: transform 0.5s ease;
+}
+
+.plant.stage-5 .flower {
+  transform: translate(-50%, 40%) scale(1);
+}
+
+/* ==========================================================
+   BUTTONS
+   ========================================================== */
+.controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.btn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--card-soft);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn:hover {
+  opacity: 0.85;
+}
+
+.btn-main {
+  background-color: var(--green);
+  color: white;
+  padding: 10px 28px;
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--card-soft);
+}
+
+.dot.filled {
+  background-color: var(--green);
+}
+
+/* ==========================================================
+   STAT CARDS
+   ========================================================== */
+.stats {
+  width: 100%;
+  max-width: 620px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.stat-card {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-light);
+  text-transform: uppercase;
+}
+
+.stat-value {
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 4px;
+}
+
+.stat-warning .stat-value {
+  color: var(--red);
+}
+
+@media (max-width: 480px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ==========================================================
+   SHARED CARD STYLE FOR THE NEW SECTIONS BELOW THE TIMER
+   ========================================================== */
+.panel {
+  width: 100%;
+  max-width: 600px;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+
+.panel-title {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+/* ---------------- To-do list ---------------- */
+.todo-input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.todo-input-row input {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: var(--card-soft);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.todo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.todo-item:last-child {
+  border-bottom: none;
+}
+
+.todo-item span {
+  flex: 1;
+  font-size: 14px;
+}
+
+.todo-item span.done {
+  text-decoration: line-through;
+  color: var(--text-light);
+}
+
+.todo-delete {
+  border: none;
+  background: none;
+  color: var(--text-light);
+  font-size: 16px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.todo-delete:hover {
+  color: var(--red);
+}
+
+/* ---------------- Sprout's Mood ---------------- */
+.mood-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mood-emoji {
+  font-size: 32px;
+  flex-shrink: 0;
+}
+
+.mood-text {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.4;
+}
+
+/* ---------------- Water Sprout ---------------- */
+.water-panel {
+  text-align: center;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.water-panel .btn {
+  width: 100%;
+}
+
+.water-count {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+/* ---------------- Notes (multiple cells) ---------------- */
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.note-cell {
+  position: relative;
+}
+
+.note-textarea {
+  width: 100%;
+  min-height: 80px;
+  resize: vertical;
+  padding: 10px 30px 10px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: var(--card-soft);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.note-delete {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border: none;
+  background: none;
+  color: var(--text-light);
+  font-size: 16px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.note-delete:hover {
+  color: var(--red);
+}
+
+/* ---------------- Sprout's Diary ---------------- */
+.diary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.diary-entry {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.diary-entry:last-child {
+  border-bottom: none;
+}
+
+.diary-date {
+  font-size: 11px;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.diary-text {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  font-style: italic;
+}
+
+/* ---------------- Today's session log ---------------- */
+.log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.log-list li {
+  padding: 7px 0;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+}
+
+.log-list li:last-child {
+  border-bottom: none;
+}
+
+.log-list .log-time {
+  color: var(--text-light);
+}
+
+.empty-note {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+/* ---------------- Weekly bar chart ---------------- */
+.week-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  height: 130px;
+}
+
+.week-day {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.week-count {
+  font-size: 11px;
+  color: var(--text-light);
+  margin-bottom: 4px;
+}
+
+.week-bar {
+  width: 100%;
+  max-width: 26px;
+  background-color: var(--card-soft);
+  border-radius: 6px 6px 0 0;
+  transition: height 0.4s ease;
+}
+
+.week-bar.has-sessions {
+  background-color: var(--green);
+}
+
+.week-label {
+  font-size: 11px;
+  color: var(--text-light);
+  margin-top: 6px;
+}
+
+.week-label.is-today {
+  color: var(--green-dark);
+  font-weight: bold;
+}
+
+/* ---------------- Achievements ---------------- */
+/* auto-fit lets the grid pick 2, 3 or 4 columns on its own
+   depending on how wide the panel actually is, so this looks
+   right both in the narrow sidebar and in the stacked layout. */
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+
+.badge {
+  text-align: center;
+  padding: 14px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background-color: var(--card-soft);
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+.badge.unlocked {
+  opacity: 1;
+  filter: none;
+  border-color: var(--green);
+}
+
+.badge-icon {
+  font-size: 24px;
+}
+
+.badge-name {
+  font-size: 11px;
+  font-weight: bold;
+  margin-top: 6px;
+}
+
+.badge-desc {
+  font-size: 10px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+/* ==========================================================
+   SETTINGS PANEL
+   It slides in from the right by changing "right" from a
+   negative value (hidden) to 0 (visible).
+   ========================================================== */
+.overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 5;
+}
+
+.overlay.show {
+  display: block;
+}
+
+.settings-panel {
+  position: fixed;
+  top: 0;
+  right: -340px;
+  width: 320px;
+  max-width: 85%;
+  height: 100%;
+  background-color: var(--card);
+  border-left: 1px solid var(--border);
+  padding: 24px 20px;
+  overflow-y: auto;
+  transition: right 0.3s ease;
+  z-index: 10;
+}
+
+.settings-panel.show {
+  right: 0;
+}
+
+.field {
+  display: block;
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 14px;
+}
+
+.field input[type="number"] {
+  display: block;
+  width: 80px;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background-color: var(--card-soft);
+  color: var(--text);
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+.danger-btn {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--red);
+  background-color: transparent;
+  color: var(--red);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* ==========================================================
+   TOAST MESSAGES (the little pop-up notes)
+   ========================================================== */
+.toast-box {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 20;
+}
+
+.toast {
+  background-color: var(--text);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ==========================================================
+   FALLING LEAVES (played when a focus session finishes)
+   ========================================================== */
+.falling-leaf {
+  position: fixed;
+  top: -20px;
+  width: 14px;
+  height: 14px;
+  border-radius: 0 100% 0 100%;
+  pointer-events: none;
+  z-index: 15;
+  animation: fall linear forwards;
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(100vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================
+   BOSS KEY SCREEN
+   Always uses light "office" colors, on purpose, no matter
+   which theme the rest of the site is in.
+   ========================================================== */
+.boss-screen {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #ffffff;
+  color: #222222;
+  z-index: 50;
+  flex-direction: column;
+}
+
+.boss-screen.show {
+  display: flex;
+}
+
+.boss-toolbar {
+  background-color: #2c5234;
+  color: white;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.boss-formula-bar {
+  background-color: #f4f4f2;
+  border-bottom: 1px solid #ddd;
+  padding: 6px 16px;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+}
+
+.boss-table-wrap {
+  flex: 1;
+  overflow: auto;
+}
+
+#bossTable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+#bossTable th, #bossTable td {
+  border: 1px solid #e0e0e0;
+  padding: 6px 14px;
+  text-align: right;
+}
+
+#bossTable th {
+  background-color: #f0f0ee;
+  text-align: center;
+}
+
+#bossTable td:first-child, #bossTable th:first-child {
+  text-align: left;
+}
+
+.boss-note {
+  padding: 8px 16px;
+  font-size: 11px;
+  color: #999;
+}
+
+/* ---------------- Total focus time ---------------- */
+.total-time-panel {
+  text-align: center;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.total-time-panel .panel-title {
+  margin-bottom: 6px;
+}
+
+.total-time-value {
+  font-size: 20px;
+  font-weight: bold;
+  font-family: "Courier New", monospace;
+}
+
+.total-time-sub {
+  font-size: 11px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+/* ---------------- Calendar ---------------- */
+.calendar-panel {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.calendar-header .panel-title {
+  margin-bottom: 8px;
+}
+
+.calendar-nav {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: var(--card-soft);
+  color: var(--text);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.calendar-nav:hover {
+  opacity: 0.8;
+}
+
+/* Fixed-size columns (instead of 1fr) keep each day a small,
+   consistent square no matter how wide the panel is - the same
+   idea as the compact achievement badges next to it. */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 24px);
+  justify-content: center;
+  gap: 3px;
+}
+
+.calendar-day-name {
+  font-size: 9px;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--text-light);
+  padding-bottom: 3px;
+}
+
+.calendar-cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  border-radius: 5px;
+  background-color: var(--card-soft);
+  color: var(--text-light);
+}
+
+.calendar-cell.calendar-blank {
+  background-color: transparent;
+}
+
+.calendar-cell.has-sessions {
+  background-color: var(--green);
+  color: white;
+  font-weight: bold;
+}
+
+.calendar-cell.is-today {
+  box-shadow: inset 0 0 0 2px var(--green-dark);
+}
